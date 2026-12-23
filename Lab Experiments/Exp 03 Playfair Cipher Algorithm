@@ -1,0 +1,117 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main()
+{
+    char key[30], text[100], matrix[5][5];
+    char used[26] = {0};
+    int i, j, k = 0, row1, col1, row2, col2;
+    char a, b, temp;
+
+    printf("Enter keyword: ");
+    scanf("%s", key);
+
+    printf("Enter plaintext: ");
+    scanf("%s", text);
+
+    // Create 5x5 matrix using keyword
+    for(i = 0; key[i] != '\0'; i++)
+    {
+        temp = toupper(key[i]);
+
+        if(temp == 'J')
+            temp = 'I';
+
+        if(temp >= 'A' && temp <= 'Z' && !used[temp-'A'])
+        {
+            matrix[k/5][k%5] = temp;
+            used[temp-'A'] = 1;
+            k++;
+        }
+    }
+
+    // Fill remaining letters
+    for(i = 0; i < 26; i++)
+    {
+        if(i == 9)
+            continue;
+
+        if(!used[i])
+        {
+            matrix[k/5][k%5] = 'A' + i;
+            k++;
+        }
+    }
+
+    // Display matrix
+    printf("\nPlayfair Matrix:\n");
+    for(i = 0; i < 5; i++)
+    {
+        for(j = 0; j < 5; j++)
+            printf("%c ", matrix[i][j]);
+        printf("\n");
+    }
+
+    // Prepare plaintext
+    for(i = 0; text[i] != '\0'; i++)
+    {
+        text[i] = toupper(text[i]);
+        if(text[i] == 'J')
+            text[i] = 'I';
+    }
+
+    printf("\nEncrypted text: ");
+
+    // Encrypt pairs
+    for(i = 0; text[i] != '\0'; i += 2)
+    {
+        a = text[i];
+
+        if(text[i+1] == '\0')
+            b = 'X';
+        else if(a == text[i+1])
+        {
+            b = 'X';
+            i--;
+        }
+        else
+            b = text[i+1];
+
+        for(row1 = 0; row1 < 5; row1++)
+            for(col1 = 0; col1 < 5; col1++)
+                if(matrix[row1][col1] == a)
+                    goto found1;
+
+        found1:
+
+        for(row2 = 0; row2 < 5; row2++)
+            for(col2 = 0; col2 < 5; col2++)
+                if(matrix[row2][col2] == b)
+                    goto found2;
+
+        found2:
+
+        if(row1 == row2)
+        {
+            printf("%c%c",
+            matrix[row1][(col1+1)%5],
+            matrix[row2][(col2+1)%5]);
+        }
+        else if(col1 == col2)
+        {
+            printf("%c%c",
+            matrix[(row1+1)%5][col1],
+            matrix[(row2+1)%5][col2]);
+        }
+        else
+        {
+            printf("%c%c",
+            matrix[row1][col2],
+            matrix[row2][col1]);
+        }
+    }
+
+    return 0;
+}
